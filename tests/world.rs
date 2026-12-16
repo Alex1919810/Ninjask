@@ -5,6 +5,7 @@ mod common;
 use std::sync::Arc;
 
 use ninjask::battle::log::Viewer;
+use ninjask::dex::types::Stat;
 use ninjask::state::SlotChoice;
 use ninjask::tracker::Tracker;
 use ninjask::world::{Assumptions, World};
@@ -83,4 +84,38 @@ fn commander_survives_dropping_unselected_preview_entries() {
     let w = World::from_view(&t, &Assumptions::default()).unwrap();
     assert_eq!(w.slot_options(0, 0), [SlotChoice::Pass]);
     assert_eq!(w.mon((0, 1)).vol.commanded, Some((0, 0)));
+}
+
+#[test]
+fn slow_start_counts_five_full_turns_and_restarts_on_switch_in() {
+    let Some(mut b) = battle(5) else { return };
+    for side in 0..2 {
+        b.choose_team(side, vec![2, 0, 3, 4]);
+    }
+    for turn in 1..=8 {
+        let expected = b.mon((0, 0)).ability_state.counter;
+        for side in 0..2 {
+            let w = World::from_view(&view(&b, side), &Assumptions::default()).unwrap();
+            assert_eq!(w.mon((0, 0)).ability_state.counter, expected, "turn {turn}");
+            if side == 0 {
+                assert_eq!(
+                    w.get_stat((0, 0), Stat::Spe, true, true),
+                    b.get_stat((0, 0), Stat::Spe, true, true)
+                );
+            }
+        }
+        if turn == 8 {
+            assert_eq!(expected, Some(5));
+            break;
+        }
+        // Protect until Slow Start ends, then switch out and back in.
+        let choice = if turn < 6 {
+            "move 3, move 4"
+        } else {
+            "switch 3, move 4"
+        };
+        for side in 0..2 {
+            b.choose(side, choice).unwrap();
+        }
+    }
 }

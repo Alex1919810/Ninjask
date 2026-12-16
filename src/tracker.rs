@@ -1279,7 +1279,7 @@ impl Tracker {
         }
         if l.tag("from") == Some("Baton Pass") {
             if let Some(m) = self.sides[s].mons.iter().find(|m| m.slot == Some(slot)) {
-                const NO_COPY: [&str; 13] = [
+                const NO_COPY: [&str; 14] = [
                     "choicelock",
                     "encore",
                     "disable",
@@ -1293,6 +1293,7 @@ impl Tracker {
                     "trapped",
                     "commanding",
                     "commanded",
+                    "slowstart",
                 ];
                 let vols: Vec<String> = m
                     .volatiles
@@ -2036,7 +2037,10 @@ impl Tracker {
             if id == "smackdown" {
                 m.remove_volatile("magnetrise");
             }
-            m.add_volatile_at(&id, turn);
+            // Slow Start's onResidual skips the switch-in turn
+            // (activeTurns is zero), including a lead's turn 0.
+            let first = turn + u32::from(id == "slowstart" && m.entered_this_turn);
+            m.add_volatile_at(&id, first);
             // Showdown's onStart: Taunt is a turn longer on a Pokémon that
             // has already acted (and was on the field when the turn
             // began), Encore on one that has acted, and a move's Disable a
