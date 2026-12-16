@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Battles built from a player's view preserve Commander and its switch
+  and action restrictions.
+
 ## 0.5.0 (2026-12-08)
 
 Pokémon Champions has moved to Regulation M-D, and Ninjask moves with it:

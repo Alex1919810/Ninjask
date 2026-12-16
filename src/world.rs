@@ -648,6 +648,8 @@ impl<'a> Builder<'a> {
                     Some(src) => json!({"linkedStatus": "trapper", "linked": [src]}),
                     None => json!({"linkedStatus": "trapper", "linked": []}),
                 },
+                "commanding" => json!({}),
+                "commanded" => json!({"source": source(id)}),
                 "octolock" => json!({"source": source(id).or(foe_active.clone())}),
                 "attract" => json!({"source": foe_active}),
                 "leechseed" => json!({"sourceSlot": format!("p{}a", 2 - s)}),
